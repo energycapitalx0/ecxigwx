@@ -11,10 +11,11 @@ estate/
   python/ai/ecxi/gwui/     snapshot.py · server.py · render.py · cli.py
   config/ui-snapshot.json  capability/wave/seat/open board consumed by the consoles
   config/routes.json       route table of record (GET only)
-  markdown/                OOA/OOD, UC matrix, deploy, registry — rendered to site/
+  markdown/                OOA/OOD, UC matrix, deploy, registry, reversed-lane — rendered to site/
   site/                    generated HTML5 (do not hand-edit)
-  solidity/                EcxiUiRegistry.sol
-  bash/                    build-gwt · serve-ui · render-site · deploy-static · verify
+  solidity/                EcxiUiRegistry.sol · ReversedCaseRegistry.sol
+  bash/                    build-gwt · serve-ui · render-site · deploy-static · verify ·
+                           capture-reversed (passive case capture)
   tests/                   test_ui_completion.py (24 checks, dependency-free)
 ```
 
@@ -40,4 +41,6 @@ PYTHONPATH=estate/python python3 -m ai.ecxi.gwui snapshot --which surface
 * GWT modules: authored; **not compiled** on this seat (no JDK / `../tools`). `build-gwt.sh`
   receipts the gap and the host serves an honest shim for a missing bundle.
 * Registry contract: authored + shape-tested; chain deploy HITL.
+* REVERSED lane: live (`/api/v1/ecxi-ai/reversed`), reads a case register or the bundled
+  sample, renders DRAFT|DARK and never probes the property. Capture: `estate/bash/capture-reversed.sh`.
 * Public routes: none from this repo; owner Caddy edit is HITL.

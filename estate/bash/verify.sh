@@ -37,6 +37,12 @@ done
 
 code() { curl -s -o /dev/null -w '%{http_code}' "$@"; }
 
+c=$(code "http://127.0.0.1:$PORT/api/v1/ecxi-ai/reversed")
+[[ "$c" == "200" ]] && ok "GET /api/v1/ecxi-ai/reversed → 200" || bad "GET /api/v1/ecxi-ai/reversed → $c"
+
+c=$(code "http://127.0.0.1:$PORT/api/v1/ecxi-ai/reversed/capture")
+[[ "$c" == "403" ]] && ok "GET /api/v1/ecxi-ai/reversed/capture → 403 hitl-required" || bad "capture route → $c"
+
 c=$(code "http://127.0.0.1:$PORT/api/v1/ecxi-ai/surface")
 [[ "$c" == "200" ]] && ok "GET /api/v1/ecxi-ai/surface → $c" || bad "GET surface → $c"
 

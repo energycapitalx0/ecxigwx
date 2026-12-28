@@ -2,14 +2,85 @@
   "version": "2026.12.28-gwui-ecxi-ai",
   "law": "GET only. Every mutation is HITL in the owning service; the host answers 403 hitl-required.",
   "routes": [
-    { "path": "/", "method": "GET", "kind": "redirect", "target": "/site/index.html" },
-    { "path": "/site/*", "method": "GET", "kind": "static", "root": "estate/site" },
-    { "path": "/api/v1/ecxi-ai/surface", "method": "GET", "kind": "json", "builder": "surface" },
-    { "path": "/api/v1/iaas/status", "method": "GET", "kind": "json", "builder": "iaas_status" },
-    { "path": "/api/v1/routes", "method": "GET", "kind": "json", "builder": "routes" },
-    { "path": "/api/v1/iaas/scaffold", "method": "GET", "kind": "refuse", "status": 403, "error": "hitl-required" },
-    { "path": "/console/ecxi-ai/*", "method": "GET", "kind": "static", "root": "user/ecxi-ai-console/war" },
-    { "path": "/console/iaas/*", "method": "GET", "kind": "static", "root": "user/ecxi-iaas-console/war" },
-    { "path": "/console/g2i/*", "method": "GET", "kind": "static", "root": "user/ecxi-g2i/war" }
+    {
+      "path": "/",
+      "method": "GET",
+      "kind": "redirect",
+      "target": "/site/index.html"
+    },
+    {
+      "path": "/site/*",
+      "method": "GET",
+      "kind": "static",
+      "root": "estate/site"
+    },
+    {
+      "path": "/api/v1/ecxi-ai/surface",
+      "method": "GET",
+      "kind": "json",
+      "builder": "surface"
+    },
+    {
+      "path": "/api/v1/iaas/status",
+      "method": "GET",
+      "kind": "json",
+      "builder": "iaas_status"
+    },
+    {
+      "path": "/api/v1/routes",
+      "method": "GET",
+      "kind": "json",
+      "builder": "routes"
+    },
+    {
+      "path": "/api/v1/iaas/scaffold",
+      "method": "GET",
+      "kind": "refuse",
+      "status": 403,
+      "error": "hitl-required"
+    },
+    {
+      "path": "/console/ecxi-ai/*",
+      "method": "GET",
+      "kind": "static",
+      "root": "user/ecxi-ai-console/war"
+    },
+    {
+      "path": "/console/iaas/*",
+      "method": "GET",
+      "kind": "static",
+      "root": "user/ecxi-iaas-console/war"
+    },
+    {
+      "path": "/console/g2i/*",
+      "method": "GET",
+      "kind": "static",
+      "root": "user/ecxi-g2i/war"
+    },
+    {
+      "path": "/api/v1/ecxi-ai/reversed",
+      "method": "GET",
+      "kind": "json",
+      "builder": "reversed"
+    },
+    {
+      "path": "/api/v1/ecxi-ai/reversed/cases",
+      "method": "GET",
+      "kind": "json",
+      "builder": "reversed_cases"
+    },
+    {
+      "path": "/api/v1/ecxi-ai/reversed/doors",
+      "method": "GET",
+      "kind": "json",
+      "builder": "reversed_doors"
+    },
+    {
+      "path": "/api/v1/ecxi-ai/reversed/capture",
+      "method": "GET",
+      "kind": "refuse",
+      "status": 403,
+      "error": "hitl-required"
+    }
   ]
 }

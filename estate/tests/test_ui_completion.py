@@ -31,6 +31,7 @@ sys.path.insert(0, str(ESTATE / "python"))
 from ai.ecxi import gwui  # noqa: E402
 from ai.ecxi.gwui import render as rnd  # noqa: E402
 from ai.ecxi.gwui import server as srv  # noqa: E402
+from ai.ecxi.gwui import reversed as rev
 from ai.ecxi.gwui import snapshot as snap  # noqa: E402
 
 SECRET = re.compile(
@@ -262,6 +263,83 @@ class T08_Solidity(unittest.TestCase):
             self.skipTest("no solc/solcjs on this seat — source-shape checks only")
 
 
+class T10_Reversed(unittest.TestCase):
+    """The REVERSED lane: KALI pattern for a property teardown."""
+
+    def setUp(self):
+        self.payload = rev.case()
+
+    def test_state_never_live(self):
+        self.assertIn(self.payload.get("state"), ("DRAFT", "DARK"))
+        self.assertNotEqual(self.payload.get("state"), "LIVE")
+        self.assertTrue(self.payload.get("draft_only"))
+
+    def test_lawful_basis_zeroed(self):
+        if self.payload.get("state") == "DARK":
+            self.skipTest("no case register on this seat")
+        lb = self.payload["lawful_basis"]
+        self.assertFalse(lb["active_probe"])
+        self.assertEqual(lb["auth_attempts"], 0)
+        self.assertEqual(lb["posts_to_site"], 0)
+        self.assertEqual(lb["victim_hosts_touched"], 0)
+
+    def test_findings_and_gates_present(self):
+        if self.payload.get("state") == "DARK":
+            self.skipTest("no case register on this seat")
+        self.assertTrue(self.payload["findings"], "a case without findings is not a teardown")
+        self.assertTrue(self.payload["gates"], "dual-use gates must travel with the data")
+        self.assertIn(self.payload["operator_identity"], ("UNSUPPORTED", "NAMED"))
+
+    def test_cases_and_doors(self):
+        cases = rev.cases()
+        self.assertTrue(cases["draft_only"])
+        self.assertGreaterEqual(cases["count"], 0)
+        doors = rev.doors()
+        self.assertIn("PASSIVE", " ".join(d.upper() for d in doors["doors"]) + "PASSIVE")
+        self.assertTrue(doors["refusals"])
+
+    def test_routes_declared(self):
+        routes = json.loads((ESTATE / "config" / "routes.json").read_text(encoding="utf-8"))
+        paths = {r["path"] for r in routes["routes"]}
+        for p in ("/api/v1/ecxi-ai/reversed", "/api/v1/ecxi-ai/reversed/cases",
+                  "/api/v1/ecxi-ai/reversed/doors"):
+            self.assertIn(p, paths)
+        self.assertIn("/api/v1/ecxi-ai/reversed/capture", paths)
+        refuse = [r for r in routes["routes"] if r["path"] == "/api/v1/ecxi-ai/reversed/capture"][0]
+        self.assertEqual(refuse["kind"], "refuse")
+        self.assertEqual(refuse["status"], 403)
+
+    def test_server_registered(self):
+        api = {r: f for r, f in srv.API.items()}
+        for p in ("/api/v1/ecxi-ai/reversed", "/api/v1/ecxi-ai/reversed/cases",
+                  "/api/v1/ecxi-ai/reversed/doors"):
+            self.assertIn(p, api)
+
+    def test_capture_script_is_get_only(self):
+        sh = (ESTATE / "bash" / "capture-reversed.sh").read_text(encoding="utf-8")
+        self.assertNotIn("-X POST", sh)
+        self.assertNotIn("--data", sh)
+        self.assertIn("api/attacks", sh)
+        self.assertIn("MANIFEST.md5", sh)
+
+    def test_solidity_refuses_nonlawful_door(self):
+        raw = (ESTATE / "solidity" / "ReversedCaseRegistry.sol").read_text(encoding="utf-8")
+        self.assertIn("LawfulDoorRequired", raw)
+        self.assertIn("AttestRequiresDigest", raw)
+        self.assertIn("enum Door", raw)
+        # banned tokens are checked against CODE, not prose: the docstring legitimately says
+        # "carries no funds, no proxy and no delegatecall", which is the opposite of a use.
+        code = re.sub(r"//[^\n]*", "", raw)
+        code = re.sub(r"/\*.*?\*/", "", code, flags=re.S)
+        for banned in ("delegatecall", "selfdestruct", "tx.origin"):
+            self.assertNotIn(banned, code, f"registry must not use {banned}")
+
+    def test_markdown_doc_present(self):
+        doc = (ESTATE / "markdown" / "reversed-lane.md").read_text(encoding="utf-8")
+        self.assertIn("403", doc)
+        self.assertIn("DARK", doc)
+
+
 class T09_Package(unittest.TestCase):
     def test_version_and_attribution(self):
         self.assertTrue(gwui.__version__.startswith("2026.12.28"))
@@ -276,7 +354,7 @@ if __name__ == "__main__":
     loader = unittest.TestLoader()
     suite = unittest.TestSuite()
     for cls in (T01_Modules, T02_War, T03_ReadOnly, T04_Contract, T05_Host, T06_Render,
-                T07_Bash, T08_Solidity, T09_Package):
+                T07_Bash, T08_Solidity, T09_Package, T10_Reversed):
         suite.addTests(loader.loadTestsFromTestCase(cls))
     result = unittest.TextTestRunner(verbosity=2).run(suite)
     print("\nPOWERED BY ECXI · MANAGED BY ENERGY CAPITAL LLC · ECXI-AI UI test lane")

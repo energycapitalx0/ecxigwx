@@ -11,11 +11,17 @@ import sys
 
 from . import ATTRIBUTION, __version__
 from . import render as rnd
+from . import reversed as rev
 from . import snapshot as snap
 
 
 def cmd_snapshot(args: argparse.Namespace) -> int:
-    data = snap.surface() if args.which == "surface" else snap.iaas_status()
+    if args.which == "surface":
+        data = snap.surface()
+    elif args.which == "reversed":
+        data = rev.case()
+    else:
+        data = snap.iaas_status()
     print(json.dumps(data, indent=2, default=str))
     return 0
 
@@ -42,6 +48,8 @@ def cmd_selftest(args: argparse.Namespace) -> int:
         ("iaas.phi_tokenize REFUSED", iaas.get("phi_tokenize") == "REFUSED"),
         ("iaas.parity non-empty", bool(iaas.get("parity"))),
         ("version", surface.get("version") == __version__),
+        ("reversed lane DRAFT|DARK", rev.case().get("state") in ("DRAFT", "DARK")),
+        ("reversed lawful_basis present", bool(rev.case().get("lawful_basis"))),
     ]
     ok = all(v for _, v in checks)
     for name, v in checks:

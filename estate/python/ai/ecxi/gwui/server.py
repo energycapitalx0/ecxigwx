@@ -18,6 +18,7 @@ from urllib.parse import unquote, urlparse
 
 from . import ATTRIBUTION, __version__
 from . import render as rnd
+from . import reversed as rev
 from . import snapshot as snap
 
 ESTATE = snap.ESTATE
@@ -33,6 +34,9 @@ API: dict[str, Callable[[], dict[str, Any]]] = {
     "/api/v1/ecxi-ai/surface": snap.surface,
     "/api/v1/iaas/status": snap.iaas_status,
     "/api/v1/routes": snap.routes,
+    "/api/v1/ecxi-ai/reversed": rev.case,
+    "/api/v1/ecxi-ai/reversed/cases": rev.cases,
+    "/api/v1/ecxi-ai/reversed/doors": rev.doors,
 }
 
 SHIM = """(function(){
@@ -122,6 +126,20 @@ class Handler(BaseHTTPRequestHandler):
         if path in API:
             return self._json(200, API[path]())
 
+        if path.rstrip("/") in ("/api/v1/ecxi-ai/reversed/capture",
+                                "/api/v1/ecxi-ai/reversed/capture/run"):
+            return self._json(
+                403,
+                {
+                    "status": 403,
+                    "error": "hitl-required",
+                    "detail": ("capturing a property teardown is a runbook with an order, not a "
+                               "button: estate/bash/capture-reversed.sh <host> <case-id>"),
+                    "draft_only": True,
+                    "attribution": ATTRIBUTION,
+                },
+            )
+
         if path.rstrip("/") == "/api/v1/iaas/scaffold":
             return self._json(
                 403,
@@ -186,7 +204,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:  # noqa: N802
         path = unquote(urlparse(self.path).path)
-        if path.rstrip("/") in ("/api/v1/iaas/scaffold", "/api/v1/iaas/scaffold/execute"):
+        if path.rstrip("/") in ("/api/v1/iaas/scaffold", "/api/v1/iaas/scaffold/execute",
+                                "/api/v1/ecxi-ai/reversed/capture"):
             return self._json(
                 403,
                 {
