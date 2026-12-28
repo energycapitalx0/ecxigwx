@@ -1,0 +1,98 @@
+{
+  "surface": "ECXI-AI",
+  "draft_only": true,
+  "attribution": "POWERED BY ECXI · MANAGED BY ENERGY CAPITAL LLC",
+  "go": {
+    "array": "GO-ECXI-AI",
+    "version": 3,
+    "docs": 32,
+    "digest": "2436e815de152f850928c10aad926460b0452e8f12133e1692067c8047c5ae6f",
+    "lanes": ["Capital", "Narrative", "Security", "Technology", "Governance", "Operations", "Research", "People"]
+  },
+  "capabilities": [
+    {
+      "id": "CAP-CONSOLE",
+      "name": "ECXI-AI console (GWT)",
+      "route": "/console/ecxi-ai/",
+      "module": "user/ecxi-ai-console",
+      "state_ceiling": "LIVE"
+    },
+    {
+      "id": "CAP-IAAS",
+      "name": "IaaS deep console (GWT)",
+      "route": "/console/iaas/",
+      "module": "user/ecxi-iaas-console",
+      "state_ceiling": "LIVE"
+    },
+    {
+      "id": "CAP-G2I",
+      "name": "G2I migration console (GWT)",
+      "route": "/console/g2i/",
+      "module": "user/ecxi-g2i",
+      "state_ceiling": "LIVE",
+      "note": "authored 2026-12-28; compiled bundle pending a JDK seat"
+    },
+    {
+      "id": "CAP-SURFACES",
+      "name": "Server-rendered surfaces (markdown to HTML5)",
+      "route": "/site/surfaces.html",
+      "module": "estate/site",
+      "state_ceiling": "DRAFT",
+      "note": "built by estate/python/ai/ecxi/gwui/render.py; rebuilt per deploy"
+    },
+    {
+      "id": "CAP-LEDGER",
+      "name": "UI change ledger (Solidity registry, off-chain index)",
+      "route": "/site/ui-registry.html",
+      "module": "estate/solidity",
+      "state_ceiling": "DRAFT",
+      "note": "contract authored; chain deploy stays HITL"
+    },
+    {
+      "id": "CAP-BILLING",
+      "name": "Billing console",
+      "route": "(none)",
+      "module": "estate/solidity/absent-billing",
+      "state_ceiling": "STUB"
+    },
+    {
+      "id": "CAP-OCI",
+      "name": "OCI live plane console",
+      "route": "(none)",
+      "module": "estate/solidity/absent-oci",
+      "state_ceiling": "STUB"
+    }
+  ],
+  "waves": [
+    {
+      "id": "ECXI-AI-GWUI-20261228",
+      "repo": "ecxigwx",
+      "date": "2026-12-28",
+      "state": "DRAFT",
+      "note": "UI completion wave: core chassis + ECXI-AI/IaaS consoles + python host + markdown + bash + solidity"
+    }
+  ],
+  "seats": [
+    { "id": "TRIO-GIDGET3", "persona": "Gidget3", "role": "ECXI-AI TRIO seat", "state": "DRAFT" },
+    { "id": "TRIO-SOFIA-B-LYNN", "persona": "Sofia B LYNN", "role": "ECXI-AI TRIO seat", "state": "DRAFT" },
+    { "id": "TRIO-TR3", "persona": "TR3", "role": "ECXI-AI TRIO seat", "state": "DRAFT" },
+    { "id": "SEAT-CONTRACTOR", "persona": "Connected Contractors", "role": "licensed, gated surface", "state": "DRAFT" }
+  ],
+  "open": [
+    {
+      "id": "OPEN-JDK",
+      "item": "GWT compile (ant dist-dev) — authoring seat has no JDK/GWT tools repo",
+      "owner": "estate ops"
+    },
+    {
+      "id": "OPEN-CADDY",
+      "item": "Public route wiring (/console/*, /site/*) — owner Caddy edit stays HITL",
+      "owner": "edge owner"
+    },
+    {
+      "id": "OPEN-CHAIN",
+      "item": "Registry contract deploy — chain id + owner key stay HITL",
+      "owner": "chain owner"
+    }
+  ]
+}

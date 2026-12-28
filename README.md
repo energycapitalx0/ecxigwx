@@ -15,6 +15,29 @@
   [Making GWT better](http://gwtproject.org/makinggwtbetter.html)
   section.
 
+### ECXI-AI user interfaces (this fork)
+
+This fork carries the ECXI-AI UI surface set on top of GWT. POWERED BY ECXI · MANAGED BY ENERGY
+CAPITAL LLC.
+
+| Module | Entry point | Serves |
+|---|---|---|
+| `user/ecxi-ui-core` | (library) | tokens, GET-only transport, shell, table |
+| `user/ecxi-ai-console` | `ai.ecxi.aicons.client.EcxiAiConsoleEntry` | `/api/v1/ecxi-ai/surface` |
+| `user/ecxi-iaas-console` | `ai.ecxi.iaasui.client.IaasConsoleEntry` | `/api/v1/iaas/status` + scaffold 403 |
+| `user/ecxi-g2i` | `ai.ecxi.g2i.client.G2iEntry` | OE G2I routes |
+| `estate/` | python host + markdown + solidity + bash | site, API, registry contract, verify lane |
+
+```
+estate/bash/render-site.sh     # markdown -> HTML5 site
+estate/bash/serve-ui.sh        # http://127.0.0.1:8770/  (loopback)
+estate/bash/verify.sh          # 24 tests + live probe receipt
+```
+
+Law: consoles are GET-only read surfaces; every mutation is HITL in the owning service and the host
+answers `403 hitl-required`. See `estate/README.md` and `estate/markdown/` for the OOA/OOD, the
+UC matrix and the deploy lane.
+
 ### Building the GWT SDK:
 
  - In order to build GWT, `java` (minimum version 17) and `ant` are required in your system.

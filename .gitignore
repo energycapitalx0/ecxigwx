@@ -9,3 +9,9 @@
 
 # Maven build directories for samples
 samples/**/target/
+
+# ECXI estate lane — generated site and python caches
+estate/site/
+__pycache__/
+*.pyc
+
