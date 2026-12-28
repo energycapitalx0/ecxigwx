@@ -60,7 +60,8 @@
    "REVERSED",
    "THIN",
    "INCIDENTS",
-   "INTEROP"
+   "INTEROP",
+   "OE"
   ],
   "oe_register": "/opt/ecxi/estate-sync/registries/ECXI-UI-WIRING-ECXI-AI-KALI-20261228.json",
   "handoff_schema": "ecxi.thin.handoff.v1"

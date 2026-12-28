@@ -47,7 +47,7 @@ PROFILE_OF_RECORD: dict[str, Any] = {
     "coupling": {
         "ecxi_ai_lanes": ["KALI", "PENTAGI", "MALTEGO", "ESTATE", "SKILLS", "MODELS", "RAG",
                           "GATES", "OPS", "APPROVALS", "AUDIT", "OBSERVE", "ALERTS",
-                          "DASHBOARD", "REVERSED", "THIN", "INCIDENTS", "INTEROP"],
+                          "DASHBOARD", "REVERSED", "THIN", "INCIDENTS", "INTEROP", "OE"],
         "oe_register": "/opt/ecxi/estate-sync/registries/ECXI-UI-WIRING-ECXI-AI-KALI-20261228.json",
         "handoff_schema": "ecxi.thin.handoff.v1",
     },
