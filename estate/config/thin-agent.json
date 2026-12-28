@@ -1,0 +1,71 @@
+{
+ "name": "ECXI-THIN-01",
+ "role": "thin-agent",
+ "dispatch": "hermes chat -q",
+ "surfaces": {
+  "gateway": false,
+  "bot": false,
+  "web_ui": false,
+  "scheduler": false
+ },
+ "model": {
+  "provider": "novita",
+  "id": "zai-org/glm-5.3-flash",
+  "reasoning": "low"
+ },
+ "toolsets_allow": [
+  "terminal",
+  "file",
+  "session_search",
+  "skills"
+ ],
+ "toolsets_deny": [
+  "browser",
+  "computer_use",
+  "cronjob_manage",
+  "delegate_task",
+  "kanban_*",
+  "manage_connections"
+ ],
+ "lanes": {
+  "mode": "get-only",
+  "mutation": "refuse 403 hitl-required"
+ },
+ "floors": {
+  "local": "/home/webb/{date}/{pid}",
+  "nas": "~/webb/{date}/{pid}",
+  "manifest": "MANIFEST.md5",
+  "tag": ".TAG-{tag}-{date}",
+  "registers": [
+   "/root/.hermes/registries",
+   "/opt/ecxi/estate-sync/registries"
+  ]
+ },
+ "coupling": {
+  "ecxi_ai_lanes": [
+   "KALI",
+   "PENTAGI",
+   "MALTEGO",
+   "ESTATE",
+   "SKILLS",
+   "MODELS",
+   "RAG",
+   "GATES",
+   "OPS",
+   "APPROVALS",
+   "AUDIT",
+   "OBSERVE",
+   "ALERTS",
+   "DASHBOARD",
+   "REVERSED"
+  ],
+  "oe_register": "/opt/ecxi/estate-sync/registries/ECXI-UI-WIRING-ECXI-AI-KALI-20261228.json",
+  "handoff_schema": "ecxi.thin.handoff.v1"
+ },
+ "secrets": {
+  "in_prompts": false,
+  "in_receipts": false,
+  "sha16_only": true
+ },
+ "attribution": "POWERED BY ECXI \u00b7 MANAGED BY ENERGY CAPITAL LLC"
+}

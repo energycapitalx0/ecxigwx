@@ -32,6 +32,7 @@ from ai.ecxi import gwui  # noqa: E402
 from ai.ecxi.gwui import render as rnd  # noqa: E402
 from ai.ecxi.gwui import server as srv  # noqa: E402
 from ai.ecxi.gwui import reversed as rev
+from ai.ecxi import thin as thin
 from ai.ecxi.gwui import snapshot as snap  # noqa: E402
 
 SECRET = re.compile(
@@ -340,6 +341,90 @@ class T10_Reversed(unittest.TestCase):
         self.assertIn("DARK", doc)
 
 
+class T11_ThinAgent(unittest.TestCase):
+    """The thin-agent kit: profile record, floor convention, handoff."""
+
+    def test_profile_of_record_validates(self):
+        v = thin.validate()
+        self.assertTrue(v["ok"], v["violations"])
+        self.assertTrue(all(c["ok"] for c in v["checks"]))
+
+    def test_violations_are_named(self):
+        bad = dict(thin.PROFILE_OF_RECORD)
+        bad["dispatch"] = "hermes gateway"
+        bad["surfaces"] = dict(bad["surfaces"], gateway=True)
+        v = thin.validate(bad)
+        self.assertFalse(v["ok"])
+        fields = {x["field"] for x in v["violations"]}
+        self.assertIn("dispatch", fields)
+        self.assertIn("surfaces.gateway", fields)
+
+    def test_denied_toolsets(self):
+        deny = set(thin.PROFILE_OF_RECORD["toolsets_deny"])
+        for must in ("cronjob_manage", "delegate_task"):
+            self.assertIn(must, deny)
+        allow = set(thin.PROFILE_OF_RECORD["toolsets_allow"])
+        self.assertFalse(allow & deny, "allowlist and denylist must not overlap")
+
+    def test_floor_paths(self):
+        f = thin.resolve_floor("84428", date="20261228", root="/tmp/does-not-matter")
+        self.assertTrue(str(f.local).endswith("/20261228/84428"))
+        self.assertTrue(f.nas.endswith("webb/20261228/84428"))
+
+    def test_floor_manifest_refuses_existing(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            f = thin.resolve_floor("T-1", date="20261228", root=d, create=True)
+            (f.local / "a.txt").write_text("a")
+            first = thin.write_manifest(f)
+            self.assertTrue(first["ok"])
+            second = thin.write_manifest(f)
+            self.assertFalse(second["ok"])
+            self.assertIn("force", second["why"])
+            forced = thin.write_manifest(f, force=True)
+            self.assertTrue(forced["ok"])
+
+    def test_tag_then_manifest_covers_tag(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            f = thin.resolve_floor("T-2", date="20261228", root=d, create=True)
+            (f.local / "a.txt").write_text("a")
+            thin.write_manifest(f)
+            tag = thin.write_tag(f, "SMOKE")
+            self.assertTrue(tag["ok"])
+            names = [ln.split("  ", 1)[1] for ln in f.manifest.read_text().splitlines() if ln.strip()]
+            self.assertTrue(any(n.startswith(".TAG-SMOKE") for n in names),
+                            "the manifest must cover the tag file")
+
+    def test_handoff_schema(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            f = thin.resolve_floor("T-3", date="20261228", root=d, create=True)
+            doc = thin.handoff("task", "T-3", str(f.local), f.nas,
+                               checks=[{"check": "x", "ok": True}])
+            self.assertEqual(doc["schema"], "ecxi.thin.handoff.v1")
+            self.assertTrue(doc["verified"])
+            self.assertTrue(doc["agent"]["profile_valid"])
+            self.assertIn("REVERSED", doc["coupling"]["ecxi_ai_lanes"])
+
+    def test_config_matches_record(self):
+        cfg = json.loads((ESTATE / "config" / "thin-agent.json").read_text(encoding="utf-8"))
+        for key in ("dispatch", "surfaces", "model", "toolsets_deny", "floors", "secrets"):
+            self.assertIn(key, cfg)
+        self.assertEqual(cfg["dispatch"], "hermes chat -q")
+
+    def test_provision_script_is_not_a_service(self):
+        sh = (ESTATE / "bash" / "provision-thin-agent.sh").read_text(encoding="utf-8")
+        for banned in ("systemctl", "uvicorn", "nohup", "docker run"):
+            self.assertNotIn(banned, sh)
+        self.assertIn("--check", sh)
+
+    def test_markdown_doc_present(self):
+        doc = (ESTATE / "markdown" / "thin-agent.md").read_text(encoding="utf-8")
+        self.assertIn("403 hitl-required", doc)
+        self.assertIn("write_manifest", doc)
+
+
 class T09_Package(unittest.TestCase):
     def test_version_and_attribution(self):
         self.assertTrue(gwui.__version__.startswith("2026.12.28"))
@@ -354,7 +439,7 @@ if __name__ == "__main__":
     loader = unittest.TestLoader()
     suite = unittest.TestSuite()
     for cls in (T01_Modules, T02_War, T03_ReadOnly, T04_Contract, T05_Host, T06_Render,
-                T07_Bash, T08_Solidity, T09_Package, T10_Reversed):
+                T07_Bash, T08_Solidity, T09_Package, T10_Reversed, T11_ThinAgent):
         suite.addTests(loader.loadTestsFromTestCase(cls))
     result = unittest.TextTestRunner(verbosity=2).run(suite)
     print("\nPOWERED BY ECXI · MANAGED BY ENERGY CAPITAL LLC · ECXI-AI UI test lane")
