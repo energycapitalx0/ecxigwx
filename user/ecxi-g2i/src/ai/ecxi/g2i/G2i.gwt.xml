@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ECXI G2I console · POWERED BY ECXI · MANAGED BY ENERGY CAPITAL LLC -->
+<module rename-to="g2i">
+  <inherits name="com.google.gwt.user.User"/>
+  <inherits name="com.google.gwt.http.HTTP"/>
+  <inherits name="com.google.gwt.json.JSON"/>
+
+  <source path="client"/>
+
+  <entry-point class="ai.ecxi.g2i.client.G2iEntry"/>
+
+  <!-- one permutation: the console runs inside the OE, not on the public web -->
+  <set-property name="user.agent" value="gecko1_8"/>
+  <set-property name="locale" value="default"/>
+</module>
